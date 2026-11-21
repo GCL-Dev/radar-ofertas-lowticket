@@ -1,0 +1,51 @@
+name: Radar Diário de Ofertas Low Ticket (7h BRT)
+
+on:
+  schedule:
+    # 10:00 UTC = 07:00 Horário de Brasília (BRT)
+    - cron: '0 10 * * *'
+  workflow_dispatch: # Permite disparo manual com 1 clique a qualquer momento
+
+jobs:
+  minerar-ofertas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do Repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Instalar Dependências do Python e Playwright
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium --with-deps
+
+      - name: Executar Radar de Mineração (Extração com Filtros Estritos)
+        run: |
+          python radar_minerador.py
+
+      - name: Subir Planilha Atualizada para o Google Drive
+        env:
+          GDRIVE_SERVICE_ACCOUNT_KEY: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_KEY }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+        run: |
+          python upload_drive.py
+
+      - name: Commit e Push da Planilha no Repositório (Histórico Automático)
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "Radar Bot"
+          git add radar_ofertas_mineradas.csv
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: atualizacao diaria do radar de ofertas [skip ci]" && git push)
+
+      - name: Salvar Artefato CSV no GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-ofertas-diarias
+          path: radar_ofertas_mineradas.csv
