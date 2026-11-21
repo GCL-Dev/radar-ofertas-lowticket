@@ -43,11 +43,14 @@ jobs:
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "Radar Bot"
-          git add radar_ofertas_mineradas.csv
+          git add radar_ofertas_mineradas.csv radar_ofertas_mineradas.xlsx radar_ofertas_mineradas_excel_ptbr.csv
           git diff --quiet && git diff --staged --quiet || (git commit -m "chore: atualizacao diaria do radar de ofertas [skip ci]" && git push)
 
-      - name: Salvar Artefato CSV no GitHub
+      - name: Salvar Artefatos Formatados no GitHub
         uses: actions/upload-artifact@v4
         with:
           name: radar-ofertas-diarias
-          path: radar_ofertas_mineradas.csv
+          path: |
+            radar_ofertas_mineradas.xlsx
+            radar_ofertas_mineradas.csv
+            radar_ofertas_mineradas_excel_ptbr.csv

@@ -230,6 +230,14 @@ def run_radar():
             writer.writerow(offer)
 
     print(f"[✓] Planilha atualizada com sucesso: {OUTPUT_CSV}")
+
+    # Gerar automaticamente a planilha XLSX estilizada e o CSV compatível PT-BR
+    try:
+        import format_spreadsheet
+        format_spreadsheet.generate_formatted_excel()
+    except Exception as e:
+        print(f"[!] Aviso ao gerar XLSX formatado: {e}")
+
     return validated_offers
 
 if __name__ == "__main__":
